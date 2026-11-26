@@ -28,3 +28,13 @@ Baixe os arquivos e abra o `index.html` no navegador. Não há dependências.
 ## Limitações
 
 Sem back-end, banco de dados ou autenticação real. A videochamada é uma simulação visual.
+
+## Testes
+
+O script `tests/teste_e2e.py` executa os testes ponta a ponta (Playwright) sobre os perfis, a agenda, a telemedicina, a acessibilidade básica, a responsividade e o tratamento de HTML digitado.
+
+```
+pip install playwright
+playwright install chromium
+python tests/teste_e2e.py https://paulofcr.github.io/sghss-frontend/
+```
