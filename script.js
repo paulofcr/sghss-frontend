@@ -1,6 +1,7 @@
 const MODS = {
   dashboard: { n: "Dashboard", p: ["paciente", "profissional", "admin"] },
   historico: { n: "Meu histórico", p: ["paciente"] },
+  cadastro: { n: "Meus dados", p: ["paciente"] },
   pacientes: { n: "Pacientes", p: ["profissional", "admin"] },
   agenda: { n: "Agenda", p: ["paciente", "profissional", "admin"] },
   telemedicina: { n: "Telemedicina", p: ["paciente", "profissional"] },
@@ -30,6 +31,11 @@ const db = {
   ]),
   lei: load("sg_lei", Array.from({ length: 12 }, (_, i) => (i % 3 === 0 || i % 5 === 0 ? "Ocupado" : "Livre"))),
   hist: load("sg_hist", ["Consulta de rotina: exames de sangue solicitados", "Vacinação atualizada"]),
+  pro: load("sg_pro", [
+    { nome: "Dra. Ana Torres", func: "Médico(a)" },
+    { nome: "Dr. Carlos Meira", func: "Médico(a)" },
+    { nome: "Bianca Rocha", func: "Enfermeiro(a)" }
+  ]),
   log: load("sg_log", [])
 };
 let perfil = null;
@@ -65,6 +71,12 @@ const T = {
   historico() {
     return `<h3>Histórico clínico</h3><ul class="lista">${db.hist.map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
   },
+  cadastro() {
+    const p = db.pac.find(x => x.nome === EU) || { nome: EU, nasc: "1980-03-12", tel: "" };
+    return `<form data-f="meu" class="form"><label>Nome<input name="nome" value="${esc(p.nome)}" readonly></label>
+      <label>Nascimento<input name="nasc" type="date" value="${p.nasc}" required></label>
+      <label>Telefone<input name="tel" type="tel" value="${esc(p.tel || "")}"></label><button class="btn">Salvar meus dados</button></form>`;
+  },
   pacientes() {
     return `<form data-f="pac" class="form"><label>Nome<input name="nome" required></label>
       <label>Nascimento<input name="nasc" type="date" required></label>
@@ -99,6 +111,12 @@ const T = {
     return `<div class="cards"><div><span>Pacientes</span><strong>${db.pac.length}</strong></div>
       <div><span>Consultas</span><strong>${db.age.length}</strong></div>
       <div><span>Leitos ocupados</span><strong>${ocupados()}/${db.lei.length}</strong></div></div>
+      <h3>Profissionais de saúde</h3>
+      <form data-f="pro" class="form"><label>Nome<input name="nome" required></label>
+      <label>Função<select name="func"><option>Médico(a)</option><option>Enfermeiro(a)</option><option>Técnico(a)</option></select></label>
+      <button class="btn">Cadastrar profissional</button></form>
+      <div class="tab"><table><caption>Profissionais cadastrados</caption><thead><tr><th scope="col">Nome</th><th scope="col">Função</th></tr></thead>
+      <tbody>${db.pro.map(p => `<tr><td>${esc(p.nome)}</td><td>${esc(p.func)}</td></tr>`).join("")}</tbody></table></div>
       <h3>Registro de auditoria (LGPD)</h3><ul class="lista">${db.log.map(l => `<li>${esc(l)}</li>`).join("") || "<li>Sem registros.</li>"}</ul>
       <button class="btn sec" data-limpar="1">Restaurar dados de exemplo</button>`;
   }
@@ -171,6 +189,14 @@ document.addEventListener("submit", e => {
   if (f.dataset.f === "pac") {
     db.pac.push({ nome: d.nome.trim(), nasc: d.nasc, tel: d.tel });
     save("sg_pac", db.pac); log("Paciente cadastrado"); aviso("Paciente cadastrado."); desenhar("pacientes");
+  } else if (f.dataset.f === "meu") {
+    const i = db.pac.findIndex(x => x.nome === EU);
+    const novo = { nome: EU, nasc: d.nasc, tel: d.tel };
+    if (i >= 0) db.pac[i] = novo; else db.pac.push(novo);
+    save("sg_pac", db.pac); log("Dados cadastrais atualizados"); aviso("Seus dados foram salvos.");
+  } else if (f.dataset.f === "pro") {
+    db.pro.push({ nome: d.nome.trim(), func: d.func });
+    save("sg_pro", db.pro); log("Profissional cadastrado"); aviso("Profissional cadastrado."); desenhar("admin");
   } else if (f.dataset.f === "age") {
     db.age.push({ data: d.data, hora: d.hora, med: d.med, pac: EU, st: "Agendada" });
     save("sg_age", db.age); log("Consulta agendada"); aviso("Consulta agendada."); desenhar("agenda");
