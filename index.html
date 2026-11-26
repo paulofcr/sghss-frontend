@@ -1,37 +1,44 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SGHSS - VidaPlus</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="SGHSS VidaPlus: protótipo front-end de gestão hospitalar e serviços de saúde.">
+<title>SGHSS - VidaPlus</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
 
-<button class="menu-btn" onclick="toggleMenu()">☰</button>
+<section id="login" class="login">
+  <form id="formLogin">
+    <h1>SGHSS VidaPlus</h1>
+    <p>Protótipo educacional. Todos os dados são fictícios.</p>
+    <label for="perfil">Entrar como</label>
+    <select id="perfil">
+      <option value="paciente">Paciente</option>
+      <option value="profissional">Profissional de saúde</option>
+      <option value="admin">Administrador</option>
+    </select>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+</section>
 
-<aside class="sidebar" id="sidebar">
-  <h1>SGHSS</h1>
-  <ul>
-    <li onclick="trocarTela('Dashboard')">Dashboard</li>
-    <li onclick="trocarTela('Pacientes')">Pacientes</li>
-    <li onclick="trocarTela('Agenda')">Agenda</li>
-    <li onclick="trocarTela('Telemedicina')">Telemedicina</li>
-    <li onclick="trocarTela('Internações')">Internações</li>
-    <li onclick="trocarTela('Administração')">Administração</li>
-  </ul>
-</aside>
+<div id="app" hidden>
+  <button class="menu-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <aside class="sidebar" id="sidebar">
+    <h1>SGHSS</h1>
+    <p id="quem"></p>
+    <nav aria-label="Principal"><ul id="menu"></ul></nav>
+    <button class="btn sair" id="sair">Sair</button>
+  </aside>
+  <main id="conteudo" tabindex="-1">
+    <h2 id="titulo"></h2>
+    <div id="tela"></div>
+  </main>
+</div>
 
-<main>
-  <header id="titulo">Dashboard</header>
-
-  <section class="cards" id="cards">
-    <div>Consultas Hoje<br><strong>124</strong></div>
-    <div>Leitos Ocupados<br><strong>87%</strong></div>
-    <div>Alertas<br><strong>6</strong></div>
-  </section>
-</main>
-
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 <script src="script.js"></script>
 </body>
 </html>
